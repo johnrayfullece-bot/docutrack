@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>DocuTrack Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="{{ url_for('static', filename='css/login.css') }}" rel="stylesheet" />
+</head>
+<body>
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="login-card shadow">
+        <div class="text-center mb-4">
+            <h4 class="brand-title">DocuTrack</h4>
+            <p class="text-muted">Sign in to your account</p>
+        </div>
+
+        <!-- Error box -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Manual Login Form -->
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="mb-3">
+                <label for="email" class="form-label fw-semibold">Email</label>
+                <input type="email" name="email" id="email" class="form-control" placeholder="email" required />
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label fw-semibold">Password</label>
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    class="form-control"
+                    placeholder="password"
+                    required
+                />
+            </div>
+            <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-success">Login</button>
+            </div>
+        </form>
+
+        <!-- Divider -->
+        <div class="divider">OR</div>
+
+        <!-- Google Sign-In -->
+        <button onclick="signInWithGoogle()" class="google-btn w-100">
+            <img src="https://img.icons8.com/color/20/000000/google-logo.png" alt="Google Logo" />
+            Sign in with Google
+        </button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDnAVbrlv0mOovKLK4ShPavMjJeXLfQBCQ",
+        authDomain: "docutrack-7ffd5.firebaseapp.com",
+        projectId: "docutrack-7ffd5",
+        storageBucket: "docutrack-7ffd5.appspot.com",
+        messagingSenderId: "965069219998",
+        appId: "1:965069219998:web:dea0a4e776ce37cd55338f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    provider.setCustomParameters({
+        prompt: 'select_account'
+    });
+
+    window.signInWithGoogle = function () {
+        signInWithPopup(auth, provider)
+            .then((result) => {
+                const user = result.user;
+
+                if (!user.email.endsWith("@plmun.edu.ph")) {
+                    alert("Please use your institutional email to sign in.");
+                    signOut(auth);
+                    return;
+                }
+
+                user.getIdToken().then((idToken) => {
+                    fetch("/google_login", {
+                        method: "POST",
+                        credentials: "include",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ id_token: idToken })
+                    })
+                        .then((r) => r.json())
+                        .then((data) => {
+                            console.log("Google Login Response:", data);
+                            if (data.success) {
+                                window.location.href = data.redirect || "/";
+                            } else {
+                                alert(data.message || "Sign-in failed.");
+                                signOut(auth);
+                            }
+                        })
+                        .catch((err) => {
+                            console.error(err);
+                            alert("Server error during Google Sign-In.");
+                            signOut(auth);
+                        });
+                });
+            })
+            .catch((error) => {
+                console.error("Google Sign-In Error:", error);
+                alert("Google Sign-In failed. Try again.");
+            });
+    };
+</script>
+
+<!-- Auto-Logout Script -->
+<script>
+let logoutTimer;
+
+function resetTimer() {
+    clearTimeout(logoutTimer);
+    logoutTimer = setTimeout(autoLogout, 60 * 60 * 1000); // 1 hour
+}
+
+function autoLogout() {
+    alert("You have been logged out due to inactivity.");
+    window.location.href = "/logout"; // Flask logout route
+}
+
+// Detect user activity
+window.onload = resetTimer;
+document.onmousemove = resetTimer;
+document.onkeypress = resetTimer;
+document.ontouchstart = resetTimer;
+document.onclick = resetTimer;
+
+// Detect tab switch / minimize
+document.addEventListener("visibilitychange", function() {
+    if (document.hidden) {
+        setTimeout(autoLogout, 60 * 1000); // 1 min if minimized
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Registrar Dashboard{% endblock %}
+{% block content %}
+<h2>Registrar Dashboard</h2>
+<div class="mb-3">
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">Upload Document</button>
+</div>
+
+<h5>Your Documents</h5>
+<table class="table table-sm">
+  <thead><tr><th>Title</th><th>File</th><th>Uploaded</th></tr></thead>
+  <tbody>
+    {% for d in owned %}
+      <tr>
+        <td>{{ d.title or d.original_filename }}</td>
+        <td><a href="{{ url_for('uploads', filename=d.stored_filename) }}">{{ d.original_filename }}</a></td>
+        <td>{{ d.uploaded_at }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3">No documents yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h5>Shared With You</h5>
+<table class="table table-sm">
+  <thead><tr><th>Title</th><th>Owner</th><th>File</th></tr></thead>
+  <tbody>
+    {% for s in shared %}
+      <tr>
+        <td>{{ s.title or s.original_filename }}</td>
+        <td>{{ s.owner_name }}</td>
+        <td><a href="{{ url_for('uploads', filename=s.stored_filename) }}">{{ s.original_filename }}</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3">No shared documents.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% include "upload_modal.html" %}
+{% endblock %}

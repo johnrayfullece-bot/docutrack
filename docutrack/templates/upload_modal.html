@@ -1,0 +1,40 @@
+<div class="modal fade" id="uploadModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content shadow">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">Upload Document</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      
+      <form method="POST" action="{{ url_for('upload_document') }}" enctype="multipart/form-data" id="uploadFileForm">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Choose File</label>
+            <input type="file" name="file" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" placeholder="Optional">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" placeholder="Optional"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Save to Folder</label>
+            <select name="folder_id" class="form-select">
+              <option value="">Root</option>
+              {% for f in folders %}
+                <option value="{{ f.id }}">{{ f.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" form="uploadFileForm" class="btn btn-primary">Upload</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

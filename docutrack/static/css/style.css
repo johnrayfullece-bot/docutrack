@@ -1,0 +1,11 @@
+input, select, textarea {
+    border-radius: 0.5rem;
+}
+
+button {
+    border-radius: 0.5rem;
+}
+
+input[type="file"] {
+    cursor: pointer;
+}

@@ -1,0 +1,49 @@
+.drive-wrap { min-height: 70vh; }
+
+.drive-sidebar {
+  position: sticky;
+  top: 1rem;
+  height: calc(100vh - 2rem);
+  overflow: auto;
+  border-right: 1px solid #e9ecef;
+  background: #fff;
+}
+
+.drive-new-btn { border-radius: 999px; }
+
+.drive-list .card {
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.drive-list .card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 .5rem 1rem rgba(0,0,0,.08);
+}
+
+.file-icon { font-size: 2rem; line-height: 1; }
+
+.storage-bar {
+  height: 8px;
+  background: #e9ecef;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.storage-fill {
+  height: 100%;
+  background: #0d6efd;
+  width: 15%;
+}
+
+.view-toggle .btn { border-radius: .5rem; }
+
+.text-truncate-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+#myFilesList, #sharedList { margin-top: 1rem; }
+
+.card-footer .btn { font-size: 0.8rem; }

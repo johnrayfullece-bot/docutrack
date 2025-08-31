@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}Faculty Dashboard{% endblock %}
+
+{% block content %}
+<link href="{{ url_for('static', filename='css/dashboard_faculty.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/share_modal.css') }}" rel="stylesheet">
+
+<div class="container-fluid drive-wrap">
+  <div class="row g-0">
+
+    <!-- Sidebar -->
+    <aside class="col-12 col-md-3 col-lg-2 p-3 drive-sidebar">
+      <div class="dropdown mb-4">
+        <button class="btn btn-primary dropdown-toggle drive-new-btn" type="button" id="newDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false">
+          New
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="newDropdownBtn">
+          <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#newFolderModal">New Folder</a></li>
+          <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#uploadModal">Upload File</a></li>
+          <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#uploadFolderModal">Upload Folder</a></li>
+        </ul>
+      </div>
+
+      <nav class="list-group mb-4">
+        <a class="list-group-item list-group-item-action d-flex align-items-center active" id="tabMyFilesBtn" href="#tabMyFiles" data-bs-toggle="tab">
+          <span class="me-2">📁</span> My files
+        </a>
+        <a class="list-group-item list-group-item-action d-flex align-items-center" id="tabSharedBtn" href="#tabShared" data-bs-toggle="tab">
+          <span class="me-2">👥</span> Shared with me
+        </a>
+        <a class="list-group-item list-group-item-action d-flex align-items-center" href="#"><span class="me-2">⭐</span> Starred</a>
+        <a class="list-group-item list-group-item-action d-flex align-items-center" href="#"><span class="me-2">🗂️</span> Workspaces</a>
+        <a class="list-group-item list-group-item-action d-flex align-items-center" href="#"><span class="me-2">🗑️</span> Trash</a>
+      </nav>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="storage-bar mb-1"><div class="storage-fill"></div></div>
+            <a href="#" class="small">View details</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="col-12 col-md-9 col-lg-10 p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h3 class="mb-2 mb-sm-0">Faculty Drive</h3>
+      </div>
+
+      <div class="tab-content">
+
+        <!-- My Files -->
+        <section class="tab-pane fade show active" id="tabMyFiles" role="tabpanel">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">My files <span class="text-muted">({{ owned|length if owned is defined else 0 }})</span></h5>
+          </div>
+
+          {% if folders is not defined %}{% set folders = [] %}{% endif %}
+
+          <div id="myFilesList" class="table-responsive">
+            <table class="table align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th style="width:34px;"></th>
+                  <th>Name</th>
+                  <th>Uploaded</th>
+                  <th style="width:280px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Folders -->
+                {% for folder in folders %}
+                <tr>
+                  <td>📁</td>
+                  <td class="text-truncate" title="{{ folder.name }}">
+                    {{ folder.name }}
+                    <div class="small text-muted">Folder</div>
+                  </td>
+                  <td class="text-muted">{{ folder.created_at }}</td>
+                  <td>
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('view_folder', folder_id=folder.id) }}">Open</a>
+                    <button type="button" class="btn btn-sm btn-outline-success share-btn" data-id="{{ folder.id }}" data-type="folder" data-name="{{ folder.name }}">Share</button>
+                    <form method="post" action="{{ url_for('delete_folder', folder_id=folder.id) }}" class="d-inline">
+                      <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+
+                <!-- Files -->
+                {% for f in owned %}
+                {% set ext = f.original_filename.split('.')[-1] | lower %}
+                <tr>
+                  <td>
+                    {% if ext in ["doc", "docx"] %} 🟦
+                    {% elif ext in ["ppt", "pptx"] %} 🟧
+                    {% elif ext in ["xls", "xlsx"] %} 🟩
+                    {% elif ext == "pdf" %} 📕
+                    {% else %} 📄
+                    {% endif %}
+                  </td>
+                  <td class="text-truncate" title="{{ f.title or f.original_filename }}">
+                    {{ f.title or f.original_filename }}
+                    <div class="small text-muted">File type: {{ ext|upper }}</div>
+                  </td>
+                  <td class="text-muted">{{ f.uploaded_at }}</td>
+                  <td>
+                    <button type="button" class="btn btn-sm btn-outline-success share-btn" data-id="{{ f.id }}" data-type="file" data-name="{{ f.title or f.original_filename }}">Share</button>
+                    <a href="{{ url_for('view_file', filename=f.stored_filename) }}" target="_blank">Open</a>
+                    <a href="{{ url_for('download_file', filename=f.stored_filename) }}">Download</a>
+                    <form method="post" action="{{ url_for('delete_document', doc_id=f.id) }}" class="d-inline">
+                      <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-muted">No documents yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Shared -->
+        <section class="tab-pane fade" id="tabShared" role="tabpanel">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Shared with me <span class="text-muted">({{ shared|length if shared is defined else 0 }})</span></h5>
+          </div>
+
+          <div id="sharedList" class="table-responsive">
+            <table class="table align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th style="width:34px;"></th>
+                  <th>Name</th>
+                  <th>Owner</th>
+                  <th>Uploaded</th>
+                  <th style="width:120px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in shared %}
+                {% set ext = s.original_filename.split('.')[-1] | lower %}
+                <tr>
+                  <td>
+                    {% if ext in ["doc", "docx"] %} 🟦
+                    {% elif ext in ["ppt", "pptx"] %} 🟧
+                    {% elif ext in ["xls", "xlsx"] %} 🟩
+                    {% elif ext == "pdf" %} 📕
+                    {% else %} 📑
+                    {% endif %}
+                  </td>
+                  <td class="text-truncate" title="{{ s.title or s.original_filename }}">
+                    {{ s.title or s.original_filename }}
+                  </td>
+                  <td class="text-muted">{{ s.owner_name }}</td>
+                  <td class="text-muted">{{ s.uploaded_at }}</td>
+                  <td>
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('uploads', filename=s.stored_filename) }}">Download</a>
+                  </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-muted">No shared documents.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Modals -->
+{% include "upload_modal.html" %}
+{% include "upload_folder_modal.html" %}
+{% include "share_modal.html" %}
+{% include "new_folder_modal.html" %}
+
+<script>
+document.querySelectorAll('.share-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const type = btn.dataset.type; // 'file' or 'folder'
+    const id = btn.dataset.id;
+    const name = btn.dataset.name;
+
+    document.getElementById('target_name').innerText = name;
+
+    const form = document.getElementById('shareForm');
+    
+    if (type === 'file') {
+      form.action = `/share_file/${id}`;
+    } else if (type === 'folder') {
+      form.action = `/share_folder/${id}`;
+    }
+
+    var shareModal = new bootstrap.Modal(document.getElementById('shareModal'));
+    shareModal.show();
+  });
+});
+</script>
+
+{% endblock %}

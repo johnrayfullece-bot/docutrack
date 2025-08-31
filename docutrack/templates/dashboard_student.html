@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - DocuTrack</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_student.css') }}">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+        <a class="navbar-brand" href="#">📄 DocuTrack</a>
+        <div class="ms-auto">
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">Logout</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-4">
+        <h2 class="mb-4">Welcome, {{ session['email'] }}</h2>
+
+        <!-- Request Document Card -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Request a Document from Registrar</h5>
+                <form action="{{ url_for('student_request_document') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Document Type</label>
+                        <select name="document_type" class="form-select" required>
+                            <option value="">Select a document</option>
+                            <option value="COG">Certificate of Grades (COG)</option>
+                            <option value="COM">Certificate of Matriculation (COM)</option>
+                            <option value="TOR">Transcript of Records (TOR)</option>
+                            <option value="Diploma">Diploma</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Additional Notes (optional)</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="Enter details if needed..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success">Submit Request</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Request Status Table -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">My Document Requests</h5>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Notes</th>
+                            <th>Date Requested</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if requests %}
+                            {% for req in requests %}
+                                <tr>
+                                    <td>{{ req.document_type }}</td>
+                                    <td>{{ req.notes or '-' }}</td>
+                                    <td>{{ req.request_date }}</td>
+                                    <td>
+                                        {% if req.status == 'Pending' %}
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        {% elif req.status == 'Approved' %}
+                                            <span class="badge bg-primary">Approved</span>
+                                        {% elif req.status == 'Ready' %}
+                                            <span class="badge bg-success">Ready for Pickup</span>
+                                        {% elif req.status == 'Rejected' %}
+                                            <span class="badge bg-danger">Rejected</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ req.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">No requests yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

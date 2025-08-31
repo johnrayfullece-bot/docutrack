@@ -1,0 +1,47 @@
+<div class="modal fade" id="uploadFolderModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Upload Folder</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form method="POST" action="{{ url_for('upload_folder') }}" enctype="multipart/form-data" id="uploadFolderForm">
+          <div class="mb-3">
+            <label for="folderNameInput" class="form-label">Folder Name</label>
+            <input type="text" name="folder_name" id="folderNameInput" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label for="folderFilesInput" class="form-label">Select Files</label>
+            <input type="file" name="folder_files[]" id="folderFilesInput" class="form-control" multiple required>
+          </div>
+          <div class="mb-3">
+            <label for="shareFolderSelect" class="form-label">Share with (by role)</label>
+            <select name="share_to" id="shareFolderSelect" class="form-select">
+              <option value="">No one</option>
+              <option value="faculty">Faculty</option>
+              <option value="registar">Registar</option>
+              <option value="admin">Admin</option>
+              <option value="all">All staff</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="shareFolderUsersSelect" class="form-label">Share with specific users</label>
+            <select name="share_to_users" id="shareFolderUsersSelect" class="form-select" multiple>
+              {% for u in all_users %}
+                {% if u.id != session.user_id %}
+                <option value="{{ u.id }}">{{ u.full_name }} ({{ u.role }})</option>
+                {% endif %}
+              {% endfor %}
+            </select>
+            <small class="text-muted">Hold Ctrl (Cmd on Mac) to select multiple users</small>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" form="uploadFolderForm" class="btn btn-primary">Upload</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
